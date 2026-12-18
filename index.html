@@ -68,10 +68,10 @@ th,td{padding:.55rem .7rem;border-bottom:1px solid var(--bd);text-align:left;whi
 
  <section id="fin" class="card end hidden">
   <h2>Merci <span id="nm"></span> !</h2>
-  <p>Vos réponses ont bien été enregistrées.</p>
+  <p>Votre QCM est terminé.</p>
   <div class="ring" id="ring"><span id="sc"></span></div>
-  <p id="envoi" style="font-weight:600"></p><button class="full" id="pdf">📄 Télécharger mon PDF (réponses + score)</button>
-  <button class="sec hidden" id="retry">Réessayer l’envoi</button>
+  <div class="note" style="text-align:left">⚠️ Téléchargez votre PDF avant de fermer cette page : c’est votre justificatif de résultat.</div>
+  <button class="full" id="pdf">📄 Télécharger mon PDF (réponses + score)</button>
   <p style="color:var(--mut)">Vous ne pouvez plus repasser ce QCM.</p>
  </section>
 
@@ -81,7 +81,6 @@ th,td{padding:.55rem .7rem;border-bottom:1px solid var(--bd);text-align:left;whi
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // ====== PARAMÈTRES ======
-const API="COLLER_ICI_L_URL_DU_SCRIPT_GOOGLE";   // URL de déploiement Apps Script (voir LISEZ-MOI.md)
 const PDF_CORRIGE=true;                          // true : le PDF indique aussi la bonne réponse en cas d’erreur
 const DUREE=60;                                  // durée en minutes
 // Format : [question, BONNE réponse, mauvaise 1, mauvaise 2, mauvaise 3]  (ordre mélangé automatiquement)
@@ -159,16 +158,15 @@ const TOTAL=GEN.length+TCD.length;
 let QUESTIONS=[],cur,idx=0,rep=[],choix=null,timer=null,over=false,payload=null;
 $("duree").textContent=DUREE+" minutes";$("nbq").textContent=TOTAL;
 
-$("start").onclick=async()=>{
+const KEY="qcm_geocf201_faits";
+const norm=x=>x.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+const faits=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+$("start").onclick=()=>{
   const nom=$("nom").value.trim(),prenom=$("prenom").value.trim();
   if(!nom||!prenom){$("err").textContent="Veuillez saisir votre nom et votre prénom.";return}
-  if(!API.startsWith("https://")){$("err").textContent="Site non configuré : l’URL du script Google est manquante.";return}
-  $("start").disabled=true;$("err").textContent="Vérification en cours…";
-  try{
-    const r=await fetch(API+"?action=start&nom="+encodeURIComponent(nom)+"&prenom="+encodeURIComponent(prenom));
-    const j=await r.json();
-    if(!j.ok){$("err").textContent=j.msg||"Erreur.";$("start").disabled=false;return}
-  }catch(e){$("err").textContent="Connexion impossible. Vérifiez internet puis réessayez.";$("start").disabled=false;return}
+  const id=norm(nom)+"|"+norm(prenom),l=faits();
+  if(l.includes(id)){$("err").textContent="Vous avez déjà passé ce QCM : une seule tentative est autorisée.";return}
+  try{localStorage.setItem(KEY,JSON.stringify([...l,id]))}catch(e){}   // enregistré dès le début
   QUESTIONS=shuf([...GEN.map(mk("Excel général")),...TCD.map(mk("Tableaux croisés dynamiques"))]);
   cur={nom,prenom,debut:Date.now(),date:new Date().toLocaleString("fr-FR")};
   $("who").textContent=prenom+" "+nom;show("quiz");question();
@@ -193,25 +191,13 @@ function question(){
   $("next").textContent=idx===TOTAL-1?"Terminer ✔":"Suivant →";
 }
 $("next").onclick=()=>{rep[idx]=choix;idx++;idx<TOTAL?question():finish()};
-async function envoyer(){
-  $("envoi").textContent="Envoi des résultats…";$("retry").classList.add("hidden");
-  try{
-    const send=()=>fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
-    await send();
-    setTimeout(()=>send().catch(()=>{}),3000);   // 2e envoi de sécurité (le serveur ignore les doublons)
-    $("envoi").textContent="✅ Vos réponses ont été enregistrées.";
-  }catch(e){
-    $("envoi").textContent="⚠️ L’envoi a échoué. Ne fermez pas cette page et réessayez.";$("retry").classList.remove("hidden");
-  }
-}
-$("retry").onclick=envoyer;
 function finish(){
   if(over)return;over=true;clearInterval(timer);
   const det=QUESTIONS.map((q,i)=>({t:q.t,q:q.q,r:rep[i]==null?"Sans réponse":q.o[rep[i]],b:q.o[q.a],ok:rep[i]===q.a}));
   const score=det.filter(d=>d.ok).length;
   payload={nom:cur.nom,prenom:cur.prenom,minutes:Math.min(DUREE,Math.round((Date.now()-cur.debut)/60000)),det};
   $("nm").textContent=cur.prenom;$("sc").textContent=score+"/"+TOTAL;
-  $("ring").style.setProperty("--p",Math.round(score/TOTAL*100));show("fin");envoyer();
+  $("ring").style.setProperty("--p",Math.round(score/TOTAL*100));show("fin");
 }
 // ---- PDF du stagiaire ----
 function telechargerPDF(){
