@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM GEOCF201</title>
+<style>
+:root{--bg:#eef2f9;--card:#fff;--txt:#14213d;--mut:#64748b;--main:#2563eb;--main2:#7c3aed;--bd:#e2e8f0;--ok:#16a34a;--ko:#dc2626;--sel:#eff6ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c31;--txt:#f1f5f9;--mut:#94a3b8;--bd:#25314d;--sel:#1b2a52}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Segoe UI,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+header{background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;padding:2.2rem 1rem 5rem;text-align:center}
+header .tag{display:inline-block;background:rgba(255,255,255,.2);padding:.25rem .9rem;border-radius:99px;font-size:.85rem;letter-spacing:.08em}
+header h1{margin:.6rem 0 .2rem;font-size:clamp(1.8rem,5vw,2.6rem)}
+header p{margin:0;opacity:.9}
+main{max-width:680px;margin:-3.2rem auto 2rem;padding:0 1rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.8rem;box-shadow:0 10px 30px rgba(20,33,61,.12)}
+.hidden{display:none}
+label.f{display:block;font-weight:600;margin:1rem 0 .3rem}
+input[type=text],input[type=password]{width:100%;padding:.8rem 1rem;font-size:1rem;border:2px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--txt);outline:0;transition:.2s}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--main)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:520px){.row{grid-template-columns:1fr}}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:.85rem 1.5rem;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--main),var(--main2));transition:.2s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(37,99,235,.35)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+button.sec{background:var(--mut)}button.del{background:var(--ko)}
+.full{width:100%;margin-top:1.4rem}
+.note{background:var(--sel);border-left:4px solid var(--main);padding:.7rem 1rem;border-radius:8px;font-size:.92rem;margin:1rem 0}
+.err{color:var(--ko);font-weight:600;min-height:1.4rem;margin:.6rem 0 0}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:.5rem 0 1.4rem}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--main),var(--main2));transition:width .4s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+h2{margin:.2rem 0 1.2rem;font-size:1.3rem}
+.opt{display:flex;gap:.8rem;align-items:center;padding:.9rem 1rem;margin:.6rem 0;border:2px solid var(--bd);border-radius:12px;cursor:pointer;transition:.15s}
+.opt:hover{border-color:var(--main)}
+.opt.on{border-color:var(--main);background:var(--sel)}
+.opt b{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--bd);font-size:.85rem}
+.opt.on b{background:var(--main);color:#fff}
+.opt input{display:none}
+.end{text-align:center}
+.ring{width:150px;height:150px;border-radius:50%;margin:1rem auto;display:grid;place-items:center;background:conic-gradient(var(--main) calc(var(--p)*1%),var(--bd) 0)}
+.ring span{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:2rem;font-weight:800}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding-bottom:2rem}
+footer a{color:var(--mut);cursor:pointer;text-decoration:underline}
+.scroll{overflow-x:auto;margin-top:1rem}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:.55rem .7rem;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.btns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+</style></head>
+<body>
+<header><span class="tag">GEOCF201</span><h1>QCM Excel & Tableaux croisés dynamiques</h1><p>Stagiaires de la formation GEOCF201</p></header>
+<main>
+ <section id="accueil" class="card">
+  <h2>Identification</h2>
+  <div class="row">
+   <div><label class="f" for="nom">Nom</label><input type="text" id="nom" autocomplete="off"></div>
+   <div><label class="f" for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="off"></div>
+  </div>
+  <div class="note">📝 <strong id="nbq"></strong> questions · durée : <strong id="duree"></strong>. À la fin du temps, le QCM se termine automatiquement.</div>
+  <div class="note">⚠️ Le QCM ne peut être passé qu’<strong>une seule fois</strong>. Une fois commencé, il ne peut plus être recommencé.</div>
+  <p id="err" class="err"></p>
+  <button class="full" id="start">Commencer le QCM</button>
+ </section>
+
+ <section id="quiz" class="card hidden">
+  <div class="meta"><span id="who"></span><span id="cnt"></span><strong id="tm"></strong></div>
+  <div class="bar"><i id="prog"></i></div>
+  <h2 id="qt"></h2><div id="opts"></div>
+  <button class="full" id="next" disabled>Suivant</button>
+ </section>
+
+ <section id="fin" class="card end hidden">
+  <h2>Merci <span id="nm"></span> !</h2>
+  <p>Vos réponses ont bien été enregistrées.</p>
+  <div class="ring" id="ring"><span id="sc"></span></div>
+  <p id="envoi" style="font-weight:600"></p><button class="full" id="pdf">📄 Télécharger mon PDF (réponses + score)</button>
+  <button class="sec hidden" id="retry">Réessayer l’envoi</button>
+  <p style="color:var(--mut)">Vous ne pouvez plus repasser ce QCM.</p>
+ </section>
+
+ </main>
+<footer>GEOCF201</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ====== PARAMÈTRES ======
+const API="COLLER_ICI_L_URL_DU_SCRIPT_GOOGLE";   // URL de déploiement Apps Script (voir LISEZ-MOI.md)
+const PDF_CORRIGE=true;                          // true : le PDF indique aussi la bonne réponse en cas d’erreur
+const DUREE=60;                                  // durée en minutes
+// Format : [question, BONNE réponse, mauvaise 1, mauvaise 2, mauvaise 3]  (ordre mélangé automatiquement)
+const GEN=[
+["Quelle formule additionne les cellules A1 à A10 ?","=SOMME(A1:A10)","=TOTAL(A1:A10)","=ADD(A1:A10)","=PLUS(A1:A10)"],
+["Quel raccourci enregistre un classeur ?","Ctrl+S","Ctrl+E","Ctrl+P","Ctrl+Z"],
+["Quelle fonction calcule la moyenne de A1:A5 ?","=MOYENNE(A1:A5)","=MOY.TOTAL(A1:A5)","=MEDIANE(A1:A5)","=CENTRE(A1:A5)"],
+["Que signifie $A$1 ?","Une référence absolue","Une référence relative","Un montant en dollars","Une erreur de syntaxe"],
+["Quelle syntaxe de test conditionnel est correcte ?","=SI(A1>10;\"Oui\";\"Non\")","=SI A1>10 ALORS \"Oui\"","=CONDITION(A1>10;\"Oui\")","=SI(A1>10:\"Oui\":\"Non\")"],
+["Quelle fonction compte les cellules contenant des nombres ?","NB","NBVAL","SOMME","MAX"],
+["Quelle fonction compte les cellules répondant à un critère ?","NB.SI","SOMME","NBVAL","MIN"],
+["À quoi sert RECHERCHEV ?","Chercher une valeur dans la première colonne d’une table","Trier une colonne","Additionner selon un critère","Fusionner deux cellules"],
+["Quelle fonction récente remplace avantageusement RECHERCHEV ?","RECHERCHEX","TRIEX","CHERCHE","DROITE"],
+["Quel opérateur concatène du texte ?","&","+","#","@"],
+["À quoi sert la mise en forme conditionnelle ?","Modifier le format d’une cellule selon sa valeur","Protéger le classeur","Trier les données","Imprimer en couleur"],
+["Dans quel onglet trouve-t-on « Figer les volets » ?","Affichage","Données","Insertion","Formules"],
+["Que signifie l’erreur #DIV/0! ?","Division par zéro","Référence invalide","Nom inconnu","Type de valeur incorrect"],
+["Dans quel onglet se trouve « Supprimer les doublons » ?","Données","Accueil","Mise en page","Révision"],
+["Quelle fonction sépare le contenu d’une cellule en plusieurs colonnes ?","Convertir","Consolider","Validation de données","Analyse de scénarios"],
+["À quoi sert la validation de données ?","Limiter ce qui peut être saisi dans une cellule","Corriger l’orthographe","Protéger par mot de passe","Créer un graphique"],
+["Quelle est l’extension d’un classeur Excel standard ?",".xlsx",".xlsm",".docx",".pptx"],
+["Quel graphique convient le mieux à une évolution dans le temps ?","Courbes","Secteurs","Anneau","Radar"],
+["Quelle fonction renvoie la date du jour ?","AUJOURDHUI()","DATE.JOUR()","JOUR()","MAINTENANT.DATE()"],
+["Quelle fonction renvoie la plus grande valeur d’une plage ?","MAX","HAUT","SUP","PLUS.GRAND.TOUT"]
+];
+const TCD=[
+["Qu’est-ce qu’un tableau croisé dynamique (TCD) ?","Un outil qui résume et analyse de grandes quantités de données","Un type de graphique","Une formule matricielle","Une mise en forme conditionnelle"],
+["Comment crée-t-on un TCD ?","Insertion > Tableau croisé dynamique","Données > Filtrer","Accueil > Styles de cellules","Formules > Insérer une fonction"],
+["Quelle condition doivent remplir les données sources ?","Des en-têtes de colonnes, sans colonne vide","Des cellules fusionnées en en-tête","Uniquement des nombres","Un graphique déjà créé"],
+["Quelles sont les 4 zones d’un TCD ?","Filtres, Colonnes, Lignes, Valeurs","Titres, Corps, Pieds, Totaux","Entrées, Sorties, Calculs, Formats","Source, Cible, Tri, Filtre"],
+["À quoi sert la zone Valeurs ?","Calculer (somme, nombre, moyenne…) sur les données","Afficher les titres de lignes","Filtrer tout le rapport","Choisir la source"],
+["Quelle fonction est appliquée par défaut à un champ numérique en Valeurs ?","Somme","Moyenne","Nombre","Maximum"],
+["Quelle fonction est appliquée par défaut à un champ texte en Valeurs ?","Nombre","Somme","Moyenne","Minimum"],
+["Comment mettre à jour un TCD après modification des données sources ?","Clic droit > Actualiser","Rien : c’est toujours automatique","Recréer le TCD","Enregistrer le fichier"],
+["Quel raccourci actualise tous les TCD du classeur ?","Ctrl+Alt+F5","Alt+F5","Ctrl+F5","F9"],
+["Qu’est-ce qu’un segment ?","Un filtre visuel à boutons","Une formule","Un type de graphique","Un style de cellule"],
+["À quoi sert une chronologie ?","Filtrer un TCD selon des dates","Tracer une courbe","Trier par ordre alphabétique","Valider une saisie"],
+["Qu’est-ce qu’un champ calculé ?","Un champ créé par une formule à partir d’autres champs","Une colonne copiée de la source","Un filtre","Un graphique"],
+["Comment regrouper des dates par mois, trimestre ou année ?","Clic droit sur une date > Grouper","C’est impossible","Uniquement avec une formule","Données > Consolider"],
+["Comment afficher les valeurs en % du total général ?","Paramètres des champs de valeurs > Afficher les valeurs sous forme de","Format de cellule > Date","Données > Validation","Révision > Protéger"],
+["Comment trier un TCD du plus grand au plus petit ?","Clic droit sur une valeur > Trier > Du plus grand au plus petit","C’est impossible dans un TCD","En modifiant uniquement la source","Avec la fonction Rechercher"],
+["À quoi sert la zone Filtres ?","Filtrer tout le rapport sur un champ","Ajouter des sous-totaux","Calculer une moyenne","Masquer les données sources"],
+["Comment modifier la plage source d’un TCD ?","Analyse du TCD > Changer la source de données","Insertion > Illustrations","Accueil > Remplacer","Mise en page > Zone d’impression"],
+["Quels onglets contextuels apparaissent quand on sélectionne un TCD ?","Analyse du tableau croisé dynamique et Création","Dessin et Disposition","Développeur et Révision","Format et Image"],
+["Qu’est-ce qu’un graphique croisé dynamique ?","Un graphique lié au TCD et mis à jour avec lui","Un graphique statique","Une image du TCD","Un segment"],
+["Comment supprimer les totaux généraux ?","Création > Totaux généraux","Accueil > Police","Données > Trier","Affichage > Quadrillage"],
+["Quelle est la différence entre un champ et un élément ?","Un champ est une colonne source, un élément est une valeur de ce champ","Il n’y en a aucune","Un élément est une colonne","Un champ est une cellule"],
+["Comment compter le nombre de stagiaires par groupe ?","Groupe en Lignes, Stagiaire en Valeurs avec Nombre","Somme sur un champ texte","Maximum de Stagiaire","C’est impossible"],
+["Comment obtenir un nombre de valeurs distinctes ?","Ajouter les données au modèle de données puis Nombre distinct","Avec la fonction Nombre standard","Avec Somme","C’est impossible dans Excel"],
+["Quel est l’avantage de convertir la source en Tableau (Ctrl+T) ?","La source s’étend automatiquement aux nouvelles lignes","Il supprime les doublons","Il crée un TCD tout seul","Il protège les données"],
+["Que fait un double-clic sur une valeur du TCD ?","Crée une feuille avec les lignes sources du total","Supprime la valeur","Trie la colonne","Ferme le TCD"],
+["Quelle option répète les étiquettes d’éléments de lignes ?","Création > Disposition du rapport > Répéter toutes les étiquettes d’éléments","Fusionner les cellules","Figer les volets","Mise en forme conditionnelle"],
+["Comment fusionner et centrer les étiquettes d’un TCD ?","Options du TCD > Fusionner et centrer les cellules avec étiquettes","Insertion > Tableau","C’est impossible","Accueil > Supprimer"],
+["Comment supprimer entièrement un TCD ?","Analyse > Sélectionner > Tout le TCD puis Suppr","Supprimer les données sources","Masquer l’onglet","Faire Ctrl+Z"],
+["Que se passe-t-il si on place plusieurs champs en Lignes ?","Ils forment une hiérarchie imbriquée","Le premier est annulé","Un graphique est créé","Une moyenne est calculée"],
+["Que fait un champ placé en Colonnes ?","Il affiche ses éléments en colonnes (croisement)","Il filtre le rapport","Il calcule la somme","Il supprime la ligne"],
+["Pourquoi dit-on « croisé » ?","Il croise deux dimensions (lignes × colonnes)","Il croise deux fichiers","Il croise deux formules","Il supprime les doublons"],
+["Comment obtenir la note moyenne par stagiaire ?","Stagiaire en Lignes, Note en Valeurs avec Moyenne","Note en Lignes, Stagiaire en Filtres","Stagiaire en Valeurs avec Somme","C’est impossible"],
+["Comment appliquer un format de nombre durable à un champ de valeurs ?","Paramètres des champs de valeurs > Format de nombre","Accueil > Police","Révision > Vérification","Insertion > Symbole"],
+["Comment conserver la largeur des colonnes à l’actualisation ?","Options du TCD > décocher Ajuster automatiquement la largeur","Données > Trier","Insertion > Tableau","C’est impossible"],
+["Quelle fonction lit une valeur d’un TCD dans une formule ?","LIREDONNEESTABCROISDYNAMIQUE","RECHERCHEV uniquement","SOMME.TCD","TCD.VALEUR"],
+["Comment insérer un segment ?","Analyse du TCD > Insérer un segment","Insertion > Zone de texte","Données > Filtre avancé","Accueil > Rechercher"],
+["Comment relier un segment à plusieurs TCD ?","Connexions de rapport (connexions de filtre)","Copier-coller le segment","C’est impossible","Insertion > Lien"],
+["Une colonne ajoutée à la source n’apparaît pas : que faire ?","Actualiser et vérifier la plage source","Redémarrer Excel","Supprimer le segment","Changer la police"],
+["Que permet le modèle de données (Power Pivot) ?","Relier plusieurs tables dans un même TCD","Imprimer plus vite","Protéger par mot de passe","Convertir en PDF"],
+["Comment changer l’apparence d’un TCD ?","Création > Styles de tableau croisé dynamique","Accueil > Rechercher","Affichage > Zoom","Données > Plan"]
+];
+// ========================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show=id=>["accueil","quiz","fin"].forEach(s=>$(s).classList.toggle("hidden",s!==id));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mk=t=>r=>{const o=shuf(r.slice(1));return{q:r[0],o,a:o.indexOf(r[1]),t}};
+const TOTAL=GEN.length+TCD.length;
+let QUESTIONS=[],cur,idx=0,rep=[],choix=null,timer=null,over=false,payload=null;
+$("duree").textContent=DUREE+" minutes";$("nbq").textContent=TOTAL;
+
+$("start").onclick=async()=>{
+  const nom=$("nom").value.trim(),prenom=$("prenom").value.trim();
+  if(!nom||!prenom){$("err").textContent="Veuillez saisir votre nom et votre prénom.";return}
+  if(!API.startsWith("https://")){$("err").textContent="Site non configuré : l’URL du script Google est manquante.";return}
+  $("start").disabled=true;$("err").textContent="Vérification en cours…";
+  try{
+    const r=await fetch(API+"?action=start&nom="+encodeURIComponent(nom)+"&prenom="+encodeURIComponent(prenom));
+    const j=await r.json();
+    if(!j.ok){$("err").textContent=j.msg||"Erreur.";$("start").disabled=false;return}
+  }catch(e){$("err").textContent="Connexion impossible. Vérifiez internet puis réessayez.";$("start").disabled=false;return}
+  QUESTIONS=shuf([...GEN.map(mk("Excel général")),...TCD.map(mk("Tableaux croisés dynamiques"))]);
+  cur={nom,prenom,debut:Date.now(),date:new Date().toLocaleString("fr-FR")};
+  $("who").textContent=prenom+" "+nom;show("quiz");question();
+  timer=setInterval(tick,500);tick();
+};
+function tick(){
+  const left=Math.max(0,Math.ceil((cur.debut+DUREE*60000-Date.now())/1000));
+  $("tm").textContent="⏱ "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+  $("tm").style.color=left<300?"var(--ko)":"inherit";
+  if(left===0)finish();
+}
+function question(){
+  const q=QUESTIONS[idx];choix=null;
+  $("cnt").textContent=`Question ${idx+1} / ${TOTAL}`;
+  $("prog").style.width=(idx/TOTAL*100)+"%";
+  $("qt").textContent=q.q;
+  $("opts").innerHTML=q.o.map((o,j)=>`<label class="opt" data-j="${j}"><b>${"ABCD"[j]}</b><span>${esc(o)}</span></label>`).join("");
+  document.querySelectorAll(".opt").forEach(l=>l.onclick=()=>{
+    document.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));
+    l.classList.add("on");choix=+l.dataset.j;$("next").disabled=false});
+  $("next").disabled=true;
+  $("next").textContent=idx===TOTAL-1?"Terminer ✔":"Suivant →";
+}
+$("next").onclick=()=>{rep[idx]=choix;idx++;idx<TOTAL?question():finish()};
+async function envoyer(){
+  $("envoi").textContent="Envoi des résultats…";$("retry").classList.add("hidden");
+  try{
+    const send=()=>fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+    await send();
+    setTimeout(()=>send().catch(()=>{}),3000);   // 2e envoi de sécurité (le serveur ignore les doublons)
+    $("envoi").textContent="✅ Vos réponses ont été enregistrées.";
+  }catch(e){
+    $("envoi").textContent="⚠️ L’envoi a échoué. Ne fermez pas cette page et réessayez.";$("retry").classList.remove("hidden");
+  }
+}
+$("retry").onclick=envoyer;
+function finish(){
+  if(over)return;over=true;clearInterval(timer);
+  const det=QUESTIONS.map((q,i)=>({t:q.t,q:q.q,r:rep[i]==null?"Sans réponse":q.o[rep[i]],b:q.o[q.a],ok:rep[i]===q.a}));
+  const score=det.filter(d=>d.ok).length;
+  payload={nom:cur.nom,prenom:cur.prenom,minutes:Math.min(DUREE,Math.round((Date.now()-cur.debut)/60000)),det};
+  $("nm").textContent=cur.prenom;$("sc").textContent=score+"/"+TOTAL;
+  $("ring").style.setProperty("--p",Math.round(score/TOTAL*100));show("fin");envoyer();
+}
+// ---- PDF du stagiaire ----
+function telechargerPDF(){
+  if(!window.jspdf){alert("Le module PDF n’a pas pu se charger (connexion). Réessayez.");return}
+  const d=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
+  const W=210,M=15,MW=W-2*M,det=payload.det,score=det.filter(x=>x.ok).length;
+  const t=s=>String(s).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,"...");
+  let y=0;
+  const need=h=>{if(y+h>285){d.addPage();y=M}};
+  const write=(txt,size,style,color,indent=0,gap=0)=>{
+    d.setFont("helvetica",style);d.setFontSize(size);d.setTextColor(...color);
+    d.splitTextToSize(t(txt),MW-indent).forEach(l=>{need(size*0.45);y+=size*0.45;d.text(l,M+indent,y)});
+    y+=gap;
+  };
+  d.setFillColor(37,99,235);d.rect(0,0,W,30,"F");
+  d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(18);d.text("QCM GEOCF201 - Excel et Tableaux croisés dynamiques",M,14);
+  d.setFontSize(11);d.setFont("helvetica","normal");d.text("Relevé de résultats",M,22);
+  y=36;
+  write(cur.prenom+" "+cur.nom,15,"bold",[20,33,61],0,2);
+  write("Date : "+cur.date+"   |   Durée : "+payload.minutes+" min",10,"normal",[100,116,139],0,4);
+  d.setFillColor(238,242,249);d.roundedRect(M,y,MW,22,3,3,"F");
+  d.setFont("helvetica","bold");d.setFontSize(22);d.setTextColor(37,99,235);
+  d.text("Score : "+score+" / "+det.length,M+6,y+10);
+  d.setFontSize(12);d.setTextColor(20,33,61);
+  d.text("Note : "+(Math.round(score/det.length*200)/10)+" / 20   ("+Math.round(score/det.length*100)+" %)",M+6,y+17);
+  y+=28;
+  const th={};det.forEach(x=>{th[x.t]=th[x.t]||[0,0];th[x.t][1]++;if(x.ok)th[x.t][0]++});
+  Object.keys(th).forEach(k=>write(k+" : "+th[k][0]+" / "+th[k][1],11,"normal",[20,33,61],0,1));
+  y+=4;d.setDrawColor(210,214,222);d.line(M,y,W-M,y);y+=3;
+  write("Détail des réponses",13,"bold",[20,33,61],0,3);
+  det.forEach((x,i)=>{
+    need(24);
+    write((i+1)+". "+x.t,8,"normal",[100,116,139],0,1);
+    write(x.q,10.5,"bold",[20,33,61],0,1);
+    write((x.ok?"✓ ":"✗ ").replace(/[✓✗]/,x.ok?"[Correct] ":"[Faux] ")+"Votre réponse : "+x.r,10,"normal",x.ok?[22,163,74]:[220,38,38],3,1);
+    if(!x.ok&&PDF_CORRIGE)write("Bonne réponse : "+x.b,10,"normal",[22,163,74],3,1);
+    y+=3;
+  });
+  const n=d.getNumberOfPages();
+  for(let p=1;p<=n;p++){d.setPage(p);d.setFontSize(8);d.setTextColor(120,130,150);d.text("GEOCF201 - "+t(cur.prenom+" "+cur.nom)+" - page "+p+"/"+n,W/2,292,{align:"center"})}
+  d.save("QCM_GEOCF201_"+(cur.nom+"_"+cur.prenom).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_")+".pdf");
+}
+$("pdf").onclick=telechargerPDF;
+</script>
+</body></html>
